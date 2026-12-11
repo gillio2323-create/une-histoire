@@ -1,0 +1,29 @@
+rules_version = '2';
+// Une histoire n'utilise pas Firebase Storage : photos, vidéos, vocaux et GIFs sont stockés
+// dans le bucket Cloudflare R2 privé « une-histoire-medias », derrière le relais (Worker).
+// Si Storage est un jour activé sur le projet, tout reste fermé, sauf pour vous deux.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function nousDeux() {
+      return request.auth != null
+        && request.auth.token.email.lower() in ['gillio2323@gmail.com', 'bhnrichmine@gmail.com'];
+    }
+    match /gifs/{fichier} {
+      allow read: if nousDeux();
+      allow write: if nousDeux()
+        && request.resource.size < 20 * 1024 * 1024
+        && request.resource.contentType == 'image/gif';
+      allow delete: if nousDeux();
+    }
+    match /stickers/{fichier} {
+      allow read: if nousDeux();
+      allow write: if nousDeux()
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType in ['image/webp', 'image/png', 'image/gif'];
+      allow delete: if nousDeux();
+    }
+    match /{tout=**} {
+      allow read, write: if false;
+    }
+  }
+}
