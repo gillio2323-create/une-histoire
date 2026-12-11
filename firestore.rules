@@ -4,7 +4,7 @@ service cloud.firestore {
     // Seuls vous deux pouvez lire et écrire. Remplace les deux adresses.
     function nousDeux() {
       return request.auth != null
-        && request.auth.token.email.lower() in ['gillio2323@gmail.com'.lower(), 'bhnrichmine@gmail.com'.lower()];
+        && request.auth.token.email.lower() in ['gillio2323@gmail.com', 'bhnrichmine@gmail.com'];
     }
     match /{document=**} {
       allow read, write: if nousDeux();
