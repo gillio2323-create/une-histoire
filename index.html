@@ -50,11 +50,12 @@ const CONFIG = {
   //    Majuscules, accents et espaces ne comptent pas.
   //    Les réponses sont chiffrées (h:…) pour ne pas être lisibles dans le code.
   verrou: {
-    "bhnrichmine@gmail.com": [
+    // Piège : la question demande « ta » date, mais la bonne réponse est celle de l'autre.
+    "bhnrichmine@gmail.com": [   // réponse : 18 février (Gillio)
       { question: "Quelle est ta date d'anniversaire ?", reponses: ["h:e324aa109dfa2d69778497ed52a4eaf1cf2080ab795f4dadf12f4d101a72f237", "h:cb0617f9d5fccdcac04c735591de7faff24e487bd7985d234c373a51e4363974", "h:86dd4c7c73c052505b59b846e63d4e28f6d09436eec8cc4fa9f1523cf56ba4fa"] },
     ],
-    "gillio2323@gmail.com": [
-      { question: "Quelle est ta date d'anniversaire ?", reponses: ["h:e324aa109dfa2d69778497ed52a4eaf1cf2080ab795f4dadf12f4d101a72f237", "h:cb0617f9d5fccdcac04c735591de7faff24e487bd7985d234c373a51e4363974", "h:86dd4c7c73c052505b59b846e63d4e28f6d09436eec8cc4fa9f1523cf56ba4fa"] },
+    "gillio2323@gmail.com": [    // réponse : 8 avril (Richmine)
+      { question: "Quelle est ta date d'anniversaire ?", reponses: ["h:1a25f3cc47bee245a89b7217a5477a566375f0e8e78bb4c5b63dfe740b5e4c51", "h:baabeba0b75a92f74c0287046673d7e98b4fd73b525f6bfa8f844fda102ed07c", "h:b14836d04cf8ed60a2552f6104f6852bc61c95d34000b1ea41bafe83a91e64df"] },
     ],
   },
 
@@ -1155,7 +1156,7 @@ if(DEMO)$('#bandeauDemo').classList.remove('cache');
 const trouve=(obj,e)=>{const k=Object.keys(obj).find(k=>k.toLowerCase()===e);return k?obj[k]:null};
 const nom=e=>trouve(CONFIG.personnes,e)||'?';
 // ---------- Mises à jour : nouvelle version => reconnexion obligatoire ----------
-const VERSION_APP='2026-12-12-1';
+const VERSION_APP='2026-12-12-2';
 let versionVue=null;try{versionVue=localStorage.getItem('uh-version')}catch(_){}
 const majImposee=!DEMO&&versionVue!==VERSION_APP;
 async function verifierMaj(){

@@ -6,6 +6,8 @@ racine=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PH=os.environ
 site=tempfile.mkdtemp()
 for f in ['index.html','sw.js','manifest.webmanifest','icon-192.png','icon-512.png']: shutil.copy(os.path.join(racine,f),site)
 shutil.copytree(os.path.join(racine,'ia'),os.path.join(site,'ia'))
+import re;_s=open(os.path.join(site,'index.html'),encoding='utf-8').read()
+open(os.path.join(site,'index.html'),'w',encoding='utf-8').write(re.sub(r'apiKey: "[^"]*"','apiKey: "A_REMPLIR"',_s,count=1))
 for f in ['p1.jpg','p2.jpg','p3.jpg','selfie.jpg','autre.jpg']: shutil.copy(os.path.join(PH,f),site)
 srv=subprocess.Popen([sys.executable,'-m','http.server','8766','-d',site],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 res=[];t=lambda n,c:(res.append(bool(c)),print(('✔ ' if c else '✘ ')+n))
@@ -26,8 +28,10 @@ async def main():
     t('mauvaise date refusée',await pg.is_visible('#verrou') and 'pas ça' in (await pg.text_content('#vErreur')))
     for rep in ['18 février 2007','18/02/2007']:
       pass
-    await pg.fill('#vRep','18 février 2007');await pg.click('#vForm button');await pg.wait_for_timeout(1500)
-    t('« 18 février 2007 » ouvre l\'appli',not await pg.is_visible('#verrou') and await pg.is_visible('#appli'))
+    await pg.fill('#vRep','18/02/2007');await pg.click('#vForm button');await pg.wait_for_timeout(700)
+    t('sa propre date (18/02/2007) refusée pour Gillio',await pg.is_visible('#verrou'))
+    await pg.fill('#vRep','8 avril');await pg.click('#vForm button');await pg.wait_for_timeout(1500)
+    t('« 8 avril » (date de Richmine) ouvre l\'appli',not await pg.is_visible('#verrou') and await pg.is_visible('#appli'))
     # décor via le menu
     await pg.click('#menuBtn');await pg.click('#mDecor');await pg.wait_for_timeout(300)
     t('menu → Photos du décor',await pg.is_visible('#decorFeuille'))
@@ -37,7 +41,7 @@ async def main():
     t('photos visibles en fond (une à la fois)',await pg.locator('#decor img.vue').count()==1 and 'on' in (await pg.get_attribute('#decor','class')))
     await pg.screenshot(path='/tmp/uh-appli.png')
     await ctx.close()
-    for nom,rep in [('18/02/2007','18/02/2007'),('1802','1802')]:
+    for nom,rep in [('08/04','08/04'),('08/04/2006','08/04/2006'),('8 Avril','8 Avril')]:
       ctx=await contexte();pg=await ctx.new_page();await pg.goto('http://localhost:8766/index.html');await pg.wait_for_timeout(2000)
       await pg.fill('#vRep',rep);await pg.click('#vForm button');await pg.wait_for_timeout(1300)
       t(f'« {nom} » ouvre l\'appli',not await pg.is_visible('#verrou'));await ctx.close()
